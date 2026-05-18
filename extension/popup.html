@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SnipeIt Quick Tracker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="brand">SnipeIt</h1>
+      <button id="logout-btn" class="hidden btn btn-small">Abort</button>
+    </header>
+
+    <!-- Error/Success Messages -->
+    <div id="message-container" class="hidden"></div>
+
+    <!-- Login View -->
+    <div id="login-view">
+      <p class="subtitle">Authenticate to access matrix.</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="email">Operator Email</label>
+          <input type="email" id="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label for="password">Passcode</label>
+          <input type="password" id="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary">Initialize Session</button>
+      </form>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashboard-view" class="hidden">
+      <div class="quick-add">
+        <p class="subtitle">Deploy new tracker</p>
+        <form id="add-monitor-form">
+          <div class="form-group">
+            <label for="target-url">Target URL</label>
+            <input type="url" id="target-url" required placeholder="Paste product URL...">
+          </div>
+          <div class="form-group">
+            <label for="target-threshold">Execution Threshold (₹)</label>
+            <input type="number" id="target-threshold" step="0.01" required placeholder="0.00">
+          </div>
+          <button type="submit" class="btn btn-primary" id="submit-btn">Deploy</button>
+        </form>
+      </div>
+
+      <div class="monitors-list">
+        <h3 class="subtitle" style="margin-top: 1rem;">Active Matrix</h3>
+        <div id="monitors-container">
+          <p>Loading...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

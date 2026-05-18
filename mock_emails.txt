@@ -1,0 +1,14 @@
+--- MOCK EMAIL ---
+To: manojkumarm1008m@gmail.com
+From: your-verified-sendgrid-email@example.com
+Subject: Tracking Started
+Body:
+Started tracking https://amzn.in/d/04aMA4Ef with threshold ₹100000.00. You will receive alerts to manojkumarm1008m@gmail.com.
+
+--- MOCK EMAIL ---
+To: shanmugapriyan45d@gmail.com
+From: your-verified-sendgrid-email@example.com
+Subject: Tracking Started
+Body:
+Started tracking https://amzn.in/d/03NyWJxg with threshold ₹100000.00. You will receive alerts to shanmugapriyan45d@gmail.com.
+

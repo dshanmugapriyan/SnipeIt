@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | SnipeIt</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Toastify CSS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <div class="container-fluid px-4 py-3">
+        <div class="elva-header d-flex justify-content-between align-items-center flex-wrap gap-3 gsap-reveal">
+            <div>
+                <h1 class="mb-1 elva-brand">SnipeIt Dashboard</h1>
+                <p class="subtitle mb-0 text-muted">Operator: <strong>{{ session.email }}</strong></p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn-icon" id="theme-toggle" title="Toggle Theme">☀️</button>
+                <a class="btn-elva" href="{{ url_for('active_monitors') }}">Active Monitors</a>
+                <a class="btn-elva" href="{{ url_for('global_history') }}">Global History</a>
+                <a class="btn-elva" href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </div>
+
+        <!-- Start Monitor Form -->
+        <div class="row justify-content-center mt-5 gsap-reveal">
+            <div class="col-lg-8">
+                <h2 class="mb-5 text-center" style="font-size: 3rem;">Initialize Tracking Matrix</h2>
+                <form id="start-monitor-form" action="{{ url_for('start_monitor') }}" method="post">
+                    <div class="elva-form-group">
+                        <label for="url" class="elva-label">Target URL</label>
+                        <input type="url" class="elva-input" id="url" name="url" placeholder="Paste product URL here..." required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 elva-form-group">
+                            <label for="threshold" class="elva-label">Execution Threshold (₹)</label>
+                            <input type="number" step="0.01" class="elva-input" id="threshold" name="threshold" placeholder="0.00" required>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end mb-4 pb-2 gap-3">
+                            <input type="hidden" name="interval" value="1">
+                            <input type="hidden" name="method" value="email">
+                            <button type="button" id="preview-btn" class="btn-elva w-50" title="Analyze URL">Analyze</button>
+                            <button type="submit" class="btn-elva btn-elva-primary w-50" title="Deploy Tracker">Deploy</button>
+                        </div>
+                    </div>
+                </form>
+                <div id="preview-container" class="mt-4 d-none" style="border: 1px solid var(--border); padding: 1.5rem;">
+                    <!-- Preview Info -->
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5 pt-5 gsap-reveal">
+            <a href="{{ url_for('active_monitors') }}" class="btn-elva btn-elva-primary" style="font-size: 1.2rem; padding: 1.5rem 3rem;">View Active Grid</a>
+        </div>
+    </div>
+
+    <!-- Toastify JS -->
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script>
+        // Dark/Light Mode Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+        
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        html.setAttribute('data-bs-theme', currentTheme);
+        themeToggle.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+
+        themeToggle.addEventListener('click', () => {
+            const newTheme = html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        });
+
+        // Toastify for Flashes
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    Toastify({
+                        text: "{{ message }}",
+                        duration: 3000,
+                        gravity: "top",
+                        position: "right",
+                        style: {
+                            background: "{{ 'linear-gradient(to right, #00b09b, #96c93d)' if category == 'success' else 'linear-gradient(to right, #ff5f6d, #ffc371)' }}",
+                        }
+                    }).showToast();
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        // AJAX Preview & Smart Threshold
+        document.getElementById('preview-btn').addEventListener('click', async () => {
+            const urlInput = document.getElementById('url').value;
+            if (!urlInput) {
+                Toastify({text: "Please enter a URL first", style:{background:"linear-gradient(to right, #ff5f6d, #ffc371)"}}).showToast();
+                return;
+            }
+            
+            const previewContainer = document.getElementById('preview-container');
+            previewContainer.classList.remove('d-none');
+            previewContainer.innerHTML = `
+                <div class="d-flex align-items-center gap-3 p-3 bg-secondary-subtle rounded border">
+                    <div class="spinner-border text-warning" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <span class="text-muted">Fetching product info from store...</span>
+                </div>
+            `;
+            
+            try {
+                const res = await fetch('/api/preview', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({url: urlInput})
+                });
+                const data = await res.json();
+                
+                if (data.error) throw new Error(data.error);
+                
+                if (data.suggested_threshold) {
+                    document.getElementById('threshold').value = data.suggested_threshold;
+                    Toastify({text: "Threshold auto-suggested (10% drop)", style:{background:"linear-gradient(to right, #00b09b, #96c93d)"}}).showToast();
+                }
+                
+                previewContainer.innerHTML = `
+                    <div class="d-flex align-items-center gap-3">
+                        ${data.image_url ? `<img src="${data.image_url}" style="height: 80px; width: 80px; object-fit: contain; filter: grayscale(100%); flex-shrink: 0;">` : ''}
+                        <div class="flex-grow-1" style="min-width: 0;">
+                            <strong class="d-block text-truncate elva-card-title" title="${data.title}">${data.title}</strong>
+                            <div class="d-flex flex-wrap justify-content-between gap-2 mt-2" style="font-size: 0.9rem;">
+                                <span class="fw-bold">CURRENT: ₹${data.current_price || 'N/A'}</span>
+                                ${data.suggested_threshold ? `<span class="text-muted">SUGGESTED TARGET: ₹${data.suggested_threshold}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (err) {
+                previewContainer.innerHTML = `<div class="text-danger">Failed to load preview: ${err.message}</div>`;
+            }
+        });
+
+
+        gsap.to(".gsap-reveal", {
+            y: 0,
+            opacity: 1,
+            duration: 1.2,
+            stagger: 0.1,
+            ease: "power4.out"
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "SnipeIt Quick Tracker",
+  "version": "1.0",
+  "description": "Quickly add Amazon and Flipkart products to your SnipeIt price monitors.",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "host_permissions": [
+    "http://localhost:5000/*"
+  ]
+}

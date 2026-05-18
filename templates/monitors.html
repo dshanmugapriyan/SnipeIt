@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Matrix | SnipeIt</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <div class="container-fluid px-4 py-3">
+        <div class="elva-header d-flex justify-content-between align-items-center flex-wrap gap-3 gsap-reveal">
+            <div>
+                <h1 class="mb-1 elva-brand">Active Matrix</h1>
+                <p class="subtitle mb-0 text-muted">Deployed trackers.</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a class="btn-icon" id="theme-toggle" title="Toggle Theme">☀️</a>
+                <a class="btn-elva" href="{{ url_for('dashboard') }}">Deploy Tracker</a>
+                <a class="btn-elva" href="{{ url_for('global_history') }}">Global History</a>
+            </div>
+        </div>
+
+        <div class="elva-grid gsap-reveal">
+            {% for monitor in monitors %}
+            <div class="elva-card">
+                <div class="elva-card-img-container">
+                    {% if monitor.image_url %}
+                        <img src="{{ monitor.image_url }}" alt="Product Image">
+                    {% else %}
+                        <div class="text-muted">No Image</div>
+                    {% endif %}
+                </div>
+                
+                <h5 class="elva-card-title text-truncate" title="{{ monitor.title }}">{{ monitor.title or 'Unknown Product' }}</h5>
+                <a href="{{ monitor.url }}" target="_blank" class="text-muted small mb-4" style="text-decoration: none; border-bottom: 1px solid var(--muted);">View Source</a>
+                
+                <div class="elva-card-meta">
+                    <div>
+                        <span class="d-block text-muted mb-1">Target</span>
+                        <span class="fw-bold fs-5">₹{{ monitor.threshold }}</span>
+                    </div>
+                    <div class="text-end">
+                        <span class="d-block text-muted mb-1">Current</span>
+                        {% if monitor.last_price %}
+                            <span class="fw-bold fs-5">₹{{ monitor.last_price }}</span>
+                        {% else %}
+                            <span class="text-muted">Syncing...</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% set pct = 0 %}
+                {% if monitor.last_price and monitor.last_price > 0 %}
+                    {% set pct = (monitor.threshold / monitor.last_price) * 100 %}
+                    {% if pct > 100 %}{% set pct = 100 %}{% endif %}
+                {% endif %}
+                <div class="elva-progress">
+                    <div class="elva-progress-bar" style="width: {{ pct }}%;"></div>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    {% if monitor.is_paused %}
+                        <span class="elva-status paused">Paused</span>
+                    {% else %}
+                        <span class="elva-status active">Active</span>
+                    {% endif %}
+                    <span class="text-muted small text-truncate text-end ms-2" style="max-width: 60%;" title="{{ monitor.status }}">{{ monitor.status }}</span>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('history', monitor_id=monitor.id) }}" class="btn-elva flex-grow-1 text-center" style="padding: 0.5rem;">Log</a>
+                    <form action="{{ url_for('toggle_pause', monitor_id=monitor.id) }}" method="post" class="d-inline flex-grow-1">
+                        <button type="submit" class="btn-elva w-100" style="padding: 0.5rem; {% if monitor.is_paused %}color: var(--success); border-color: var(--success);{% else %}color: var(--muted); border-color: var(--muted);{% endif %}">
+                            {% if monitor.is_paused %}Resume{% else %}Pause{% endif %}
+                        </button>
+                    </form>
+                    <form action="{{ url_for('delete_monitor', monitor_id=monitor.id) }}" method="post" class="d-inline flex-grow-1" onsubmit="return confirm('Are you sure you want to delete this monitor?');">
+                        <button type="submit" class="btn-elva btn-elva-danger w-100" style="padding: 0.5rem;">Del</button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12 text-center py-5" style="grid-column: 1 / -1;">
+                <h4 class="text-muted mb-4">Matrix is empty.</h4>
+                <a class="btn-elva btn-elva-primary" href="{{ url_for('dashboard') }}">Deploy Tracker</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <script>
+        const html = document.documentElement;
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        html.setAttribute('data-bs-theme', currentTheme);
+        
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+        
+        themeToggle.addEventListener('click', () => {
+            const newTheme = html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        });
+
+        gsap.to(".gsap-reveal", {
+            y: 0,
+            opacity: 1,
+            duration: 1.2,
+            stagger: 0.1,
+            ease: "power4.out"
+        });
+    </script>
+</body>
+</html>

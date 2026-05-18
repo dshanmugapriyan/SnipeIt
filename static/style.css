@@ -1,0 +1,282 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap');
+
+:root {
+    --bg: #030303;
+    --fg: #ffffff;
+    --muted: #888888;
+    --border: rgba(255, 255, 255, 0.15);
+    --border-hover: rgba(255, 255, 255, 0.4);
+    --accent: #ffffff;
+    --danger: #ff3333;
+    --success: #33ff77;
+    --font-heading: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+}
+
+[data-bs-theme="light"] {
+    --bg: #f5f5f5;
+    --fg: #050505;
+    --muted: #666666;
+    --border: rgba(0, 0, 0, 0.15);
+    --border-hover: rgba(0, 0, 0, 0.4);
+    --accent: #000000;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.02em;
+    min-height: 100vh;
+    margin: 0;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, h4, h5, h6, .display-1, .display-2 {
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    margin-bottom: 0;
+}
+
+/* Elva Header / Topbar */
+.elva-header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 0;
+    margin-bottom: 4rem;
+}
+
+.elva-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--fg);
+}
+
+/* Typography Scale */
+.elva-hero-title {
+    font-size: clamp(4rem, 10vw, 8rem);
+    margin-bottom: 2rem;
+}
+
+.elva-subtitle {
+    font-size: 1.25rem;
+    color: var(--muted);
+    font-weight: 400;
+    max-width: 600px;
+}
+
+/* Elva Buttons */
+.btn-elva {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 2rem;
+    background: transparent;
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: 0; /* Sharp corners */
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+}
+
+.btn-elva:hover {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+}
+
+.btn-elva-primary {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+}
+.btn-elva-primary:hover {
+    background: transparent;
+    color: var(--fg);
+}
+
+.btn-elva-danger {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+.btn-elva-danger:hover {
+    background: var(--danger);
+    color: var(--bg);
+}
+
+.btn-icon {
+    padding: 0.5rem;
+    font-size: 1.2rem;
+    border: none;
+    background: transparent;
+    color: var(--fg);
+}
+
+/* Elva Inputs */
+.elva-form-group {
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.elva-label {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+}
+
+.elva-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--border);
+    color: var(--fg);
+    font-size: 2rem;
+    font-family: var(--font-body);
+    padding: 0.5rem 0;
+    border-radius: 0;
+    transition: border-color 0.3s ease;
+}
+
+.elva-input:focus {
+    outline: none;
+    border-color: var(--fg);
+    box-shadow: none;
+}
+
+.elva-input::placeholder {
+    color: rgba(128,128,128,0.3);
+}
+
+/* Elva Bento Grid / Monitor Cards */
+.elva-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1px; /* The thin lines between items */
+    background: var(--border); /* Background acts as borders */
+    border: 1px solid var(--border);
+}
+
+.elva-card {
+    background: var(--bg);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s ease;
+}
+
+.elva-card:hover {
+    background: rgba(255,255,255,0.02);
+}
+[data-bs-theme="light"] .elva-card:hover { background: rgba(0,0,0,0.02); }
+
+.elva-card-img-container {
+    height: 150px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    padding: 1rem;
+}
+
+.elva-card-img-container img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    filter: grayscale(100%) contrast(120%);
+    transition: filter 0.5s ease;
+}
+
+.elva-card:hover .elva-card-img-container img {
+    filter: grayscale(0%) contrast(100%);
+}
+
+.elva-card-title {
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+    text-transform: none;
+}
+
+.elva-card-meta {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-family: var(--font-heading);
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+}
+
+.elva-status {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--border);
+    text-transform: uppercase;
+    font-family: var(--font-heading);
+    letter-spacing: 0.05em;
+}
+.elva-status.active { color: var(--success); border-color: rgba(51, 255, 119, 0.3); }
+.elva-status.paused { color: var(--muted); }
+
+/* Progress Bar */
+.elva-progress {
+    height: 2px;
+    background: var(--border);
+    width: 100%;
+    margin: 1.5rem 0;
+    position: relative;
+}
+.elva-progress-bar {
+    height: 100%;
+    background: var(--fg);
+    transition: width 1s ease;
+}
+
+/* History Timeline */
+.elva-timeline {
+    border-left: 1px solid var(--border);
+    padding-left: 2rem;
+    margin-left: 1rem;
+}
+.elva-timeline-item {
+    position: relative;
+    padding-bottom: 2rem;
+}
+.elva-timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.28rem;
+    top: 0;
+    width: 9px;
+    height: 9px;
+    background: var(--bg);
+    border: 1px solid var(--fg);
+}
+.elva-timeline-item.drop::before { background: var(--success); border-color: var(--success); }
+.elva-timeline-item.error::before { background: var(--danger); border-color: var(--danger); }
+
+/* Utilities */
+.gsap-reveal {
+    opacity: 0;
+    transform: translateY(30px);
+}

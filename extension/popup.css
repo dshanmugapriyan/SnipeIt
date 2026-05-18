@@ -1,0 +1,152 @@
+:root {
+  --bg: #0a0a0a;
+  --fg: #ffffff;
+  --primary: #ff3333;
+  --border: #333333;
+  --card-bg: #111111;
+  --muted: #888888;
+  --success: #00cc66;
+  --font-body: 'Courier New', Courier, monospace;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 320px;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 400px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: bold;
+  letter-spacing: -1px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0 0 15px 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#login-view, #dashboard-view {
+  padding: 15px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+input {
+  width: 100%;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  font-family: var(--font-body);
+  box-sizing: border-box;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.btn {
+  display: inline-block;
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-family: var(--font-body);
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+.btn:hover {
+  filter: brightness(1.2);
+}
+
+.btn-small {
+  width: auto;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+}
+
+#message-container {
+  padding: 10px 15px;
+  background: #220000;
+  color: var(--primary);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.quick-add {
+  padding-bottom: 15px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.monitor-item {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.monitor-title {
+  margin: 0 0 5px 0;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.monitor-price {
+  color: var(--success);
+  font-weight: bold;
+}
+
+.monitor-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
