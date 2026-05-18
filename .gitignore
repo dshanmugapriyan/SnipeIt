@@ -1,0 +1,15 @@
+# Environments
+.env
+.venv
+.venv-*
+
+# Databases
+*.db
+*.sqlite3
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Local Configs
+mock_emails.txt
