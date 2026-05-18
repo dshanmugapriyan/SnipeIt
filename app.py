@@ -158,14 +158,8 @@ def register():
     if request.method == 'POST':
         email = request.form.get('email', '').strip()
         password = request.form.get('password', '').strip()
-        confirm_password = request.form.get('confirm_password', '').strip()
-
-        if not email or not password or not confirm_password:
+        if not email or not password:
             flash('Please fill in all registration fields.', 'danger')
-            return render_template('register.html')
-
-        if password != confirm_password:
-            flash('Passwords do not match.', 'danger')
             return render_template('register.html')
 
         if create_user(email, password):
