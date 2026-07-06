@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: snipeit
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORTS
+        value: "465,587,2525"
+      - key: FROM_EMAIL
+        sync: false
+      - key: EMAIL_PASSWORD
+        sync: false

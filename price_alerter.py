@@ -4,7 +4,10 @@ from urllib3.util.retry import Retry
 from bs4 import BeautifulSoup
 import schedule
 import time
-from plyer import notification
+try:
+    from plyer import notification as plyer_notification
+except Exception:
+    plyer_notification = None
 import smtplib
 from email.mime.text import MIMEText
 import argparse
@@ -223,7 +226,10 @@ def send_notification(title, message):
     Send a desktop notification.
     """
     try:
-        notification.notify(
+        if plyer_notification is None:
+            logging.warning("Desktop notifications not available on this platform.")
+            return
+        plyer_notification.notify(
             title=title,
             message=message,
             app_name='SnipeIt'

@@ -70,7 +70,10 @@ def init_db():
             status TEXT NOT NULL,
             owner_email TEXT NOT NULL,
             created_at TEXT NOT NULL,
-            last_price REAL
+            last_price REAL,
+            title TEXT,
+            image_url TEXT,
+            is_paused INTEGER DEFAULT 0
         )
         '''
     )
@@ -86,6 +89,19 @@ def init_db():
         )
         '''
     )
+    db.commit()
+
+    # Migrate existing monitors table — add missing columns if not present
+    existing_cols = {row[1] for row in db.execute("PRAGMA table_info(monitors)").fetchall()}
+    migrations = {
+        'title':     'ALTER TABLE monitors ADD COLUMN title TEXT',
+        'image_url': 'ALTER TABLE monitors ADD COLUMN image_url TEXT',
+        'is_paused': 'ALTER TABLE monitors ADD COLUMN is_paused INTEGER DEFAULT 0',
+    }
+    for col, sql in migrations.items():
+        if col not in existing_cols:
+            db.execute(sql)
+            print(f"DB migration: added column '{col}' to monitors table.")
     db.commit()
     db.close()
 
