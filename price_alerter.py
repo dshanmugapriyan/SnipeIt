@@ -47,37 +47,71 @@ def get_product_info(url):
     """
     try:
         headers = {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-            'Accept-Language': 'en-US,en;q=0.9'
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+            'Accept-Language': 'en-IN,en;q=0.9',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
         }
         session = get_session()
         response = session.get(url, headers=headers, timeout=15)
         response.raise_for_status()
         soup = BeautifulSoup(response.content, 'html.parser')
-        
+
         title = ""
         image_url = ""
         price = None
-        
+
         if 'flipkart.com' in url:
-            title_tag = soup.find('span', class_='B_NuCI') or soup.find('span', class_='VU-Tz5')
-            if title_tag:
-                title = title_tag.text.strip()
-            
-            img_tag = soup.find('img', class_='_396cs4') or soup.find('img', class_='_2r_T1I') or soup.find('img', class_='DByuf4')
-            if img_tag and img_tag.get('src'):
-                image_url = img_tag.get('src')
-                
-            price_div = soup.find('div', class_='_30jeq3') or soup.find('div', class_='Nx9bqj')
-            if price_div:
-                price_text = price_div.text.strip().replace('₹', '').replace(',', '')
-                price = float(price_text)
-                
-        else:
+            # --- Title ---
+            TITLE_CLASSES = ['B_NuCI', 'VU-Tz5', 'v1zwn26']
+            for cls in TITLE_CLASSES:
+                tag = soup.find(['span', 'h1'], class_=cls)
+                if tag and tag.text.strip():
+                    title = tag.text.strip()
+                    break
+
+            # --- Image ---
+            IMG_CLASSES = ['_396cs4', '_2r_T1I', 'DByuf4', 'q6DClP']
+            for cls in IMG_CLASSES:
+                img = soup.find('img', class_=cls)
+                if img and img.get('src'):
+                    image_url = img.get('src')
+                    break
+            if not image_url:
+                for img in soup.find_all('img'):
+                    src = img.get('src', '')
+                    if 'rukminim' in src or 'fkimg' in src:
+                        image_url = src
+                        break
+
+            # --- Price: old + new class names ---
+            PRICE_CLASSES = ['_30jeq3', 'Nx9bqj', '_16Jk6d', 'CxhGGd', 'hl05eU', 'v1zwn20', 'v1zwn29']
+            for cls in PRICE_CLASSES:
+                price_div = soup.find(['div', 'span'], class_=cls)
+                if price_div:
+                    raw = price_div.text.strip()
+                    if '\u20b9' in raw:
+                        try:
+                            price = float(raw.replace('\u20b9', '').replace(',', '').strip())
+                            break
+                        except ValueError:
+                            pass
+
+            # Broad fallback: any short element starting with rupee symbol
+            if price is None:
+                for tag in soup.find_all(['div', 'span'], class_=True):
+                    text = tag.text.strip()
+                    if text.startswith('\u20b9') and len(text) < 15:
+                        try:
+                            price = float(text.replace('\u20b9', '').replace(',', '').strip())
+                            break
+                        except ValueError:
+                            pass
+
+        else:  # Amazon
             title_tag = soup.find(id='productTitle')
             if title_tag:
                 title = title_tag.text.strip()
-                
+
             img_tag = soup.find(id='landingImage')
             if img_tag and img_tag.get('src'):
                 image_url = img_tag.get('src')
@@ -86,32 +120,36 @@ def get_product_info(url):
                 try:
                     imgs = json.loads(img_tag.get('data-a-dynamic-image'))
                     image_url = list(imgs.keys())[0] if imgs else ""
-                except:
+                except Exception:
                     pass
-            
+
             is_inr = False
             symbol = soup.find('span', class_='a-price-symbol')
-            if symbol and '₹' in symbol.text:
+            if symbol and '\u20b9' in symbol.text:
                 is_inr = True
 
             price_whole = soup.find('span', class_='a-price-whole')
             price_fraction = soup.find('span', class_='a-price-fraction')
-            
-            if price_whole and price_fraction:
+
+            if price_whole:
                 whole_clean = price_whole.text.replace(',', '').replace('.', '').strip()
-                fraction_clean = price_fraction.text.strip()
-                price = float(f"{whole_clean}.{fraction_clean}")
-                price = price if is_inr else price * USD_TO_INR
-            else:
-                price_span = soup.find('span', string=lambda text: text and ('$' in text or '₹' in text))
-                if price_span:
-                    price_text = price_span.text.strip()
-                    if '₹' in price_text:
-                        price_text = price_text.replace('₹', '').replace(',', '')
-                        price = float(price_text)
-                    else:
-                        price_text = price_text.replace('$', '').replace(',', '')
-                        price = float(price_text) * USD_TO_INR
+                fraction_clean = price_fraction.text.strip() if price_fraction else "00"
+                try:
+                    price = float(f"{whole_clean}.{fraction_clean}")
+                    price = price if is_inr else price * USD_TO_INR
+                except ValueError:
+                    pass
+
+            # Broad fallback for Amazon
+            if price is None:
+                for tag in soup.find_all('span', class_=True):
+                    text = tag.text.strip()
+                    if text.startswith('\u20b9') and len(text) < 15:
+                        try:
+                            price = float(text.replace('\u20b9', '').replace(',', '').strip())
+                            break
+                        except ValueError:
+                            pass
 
         if not title:
             meta_title = soup.find('meta', property='og:title')
@@ -119,7 +157,7 @@ def get_product_info(url):
         if not image_url:
             meta_img = soup.find('meta', property='og:image')
             image_url = meta_img['content'] if meta_img else ""
-            
+
         return {'price': price, 'title': title, 'image_url': image_url}
     except Exception as e:
         logging.error(f"Error fetching product info: {e}")
